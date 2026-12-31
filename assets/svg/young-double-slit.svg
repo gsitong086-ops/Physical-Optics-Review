@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+<style>
+.wf{stroke:#2b4a6b;stroke-width:2;fill:none}
+.wf2{stroke:#7fa8c9;stroke-width:1.4;fill:none}
+.ray{stroke:#c0392b;stroke-width:1.6;fill:none}
+.arr{stroke:#1f6f54;stroke-width:2;fill:none;marker-end:url(#ah)}
+.lbl{fill:#1f2d3d;font-size:15px}
+.small{fill:#51606f;font-size:12px}
+.box{fill:#f4f8fb;stroke:#cfe0ec;stroke-width:1}
+</style>
+<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1f6f54"/></marker></defs>
+
+<rect class="box" x="20" y="40" width="560" height="240" rx="10"/>
+<circle cx="60" cy="160" r="5" fill="#c0392b"/><text class="small" x="60" y="190" text-anchor="middle">光源</text>
+<line class="wf" x1="120" y1="120" x2="120" y2="200"/>
+<line class="wf" x1="250" y1="120" x2="250" y2="200"/>
+<circle cx="250" cy="140" r="3" fill="#1f2d3d"/><circle cx="250" cy="180" r="3" fill="#1f2d3d"/>
+<text class="small" x="262" y="144">S₁</text><text class="small" x="262" y="184">S₂</text>
+<line class="ray" x1="250" y1="140" x2="520" y2="120"/><line class="ray" x1="250" y1="180" x2="520" y2="120"/>
+<line class="wf" x1="520" y1="80" x2="520" y2="240"/>
+<g>
+<rect x="516" y="88" width="8" height="10" fill="#2b4a6b"/><rect x="516" y="104" width="8" height="26" fill="#cfe0ec"/>
+<rect x="516" y="134" width="8" height="10" fill="#2b4a6b"/><rect x="516" y="150" width="8" height="26" fill="#cfe0ec"/>
+<rect x="516" y="180" width="8" height="10" fill="#2b4a6b"/>
+</g>
+<text class="small" x="380" y="90">屏（等间距明暗条纹）</text>
+<text class="small" x="150" y="225">缝距 d　　缝屏距 D</text>
+<text class="small" x="380" y="225">条纹间距 e = λD/d</text>
+</svg>

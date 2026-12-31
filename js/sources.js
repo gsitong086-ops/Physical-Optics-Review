@@ -1,0 +1,20 @@
+// 自动生成：课程原始资料清单（勿手改）。状态基于本地实际读取结果。
+window.KB_SOURCES = [
+  {"file": "学生汇报_偏振光的原理与应用.pptx", "type": "学生汇报", "ext": ".pptx", "size": 5199546, "char_count": 2311, "status": "已提取文本", "reason": ""},
+  {"file": "实验6、7报告.docx", "type": "实验报告", "ext": ".docx", "size": 1322873, "char_count": 363, "status": "已提取文本", "reason": ""},
+  {"file": "实验6、7报告（同一次实验）.docx", "type": "实验报告", "ext": ".docx", "size": 1328029, "char_count": 386, "status": "已提取文本", "reason": ""},
+  {"file": "实验8报告.docx", "type": "实验报告", "ext": ".docx", "size": 231871, "char_count": 404, "status": "已提取文本", "reason": ""},
+  {"file": "实验一报告.docx", "type": "实验报告", "ext": ".docx", "size": 553780, "char_count": 404, "status": "已提取文本", "reason": ""},
+  {"file": "物理光学综合实验讲义（20261109）.pdf", "type": "实验讲义", "ext": ".pdf", "size": 6394266, "char_count": 0, "status": "扫描版·未逐页OCR", "reason": "PDF 为扫描图像，文字层缺失；章节与页码已按目录核对，正文公式/图示待后续 OCR 补录"},
+  {"file": "《物理光学》课程教学大纲.pdf", "type": "教学大纲", "ext": ".pdf", "size": 1004152, "char_count": 10998, "status": "已提取文本", "reason": ""},
+  {"file": "物理光学简明教程 (梁诠廷，刘翠红编著  梁铨廷) (z-library.sk  1lib.sk  z-lib.sk).pdf", "type": "教材", "ext": ".pdf", "size": 34404184, "char_count": 933, "status": "扫描版·未逐页OCR", "reason": "PDF 为扫描图像，文字层缺失；章节与页码已按目录核对，正文公式/图示待后续 OCR 补录"},
+  {"file": "光学课程知识点提问梳理.m4a", "type": "课堂录音", "ext": ".m4a", "size": 60651877, "char_count": 0, "status": "已转写为在线纪要", "reason": "录音已生成妙记纪要；本地不入库，隐私内容不上传仓库"},
+  {"file": "物理光学课件\\物理光学 第一章 电磁理论基础2026.9.pdf", "type": "课程课件", "ext": ".pdf", "size": 5331532, "char_count": 41677, "status": "已提取文本", "reason": ""},
+  {"file": "物理光学课件\\物理光学 第一章2 光波的叠加与分析2026.10.pdf", "type": "课程课件", "ext": ".pdf", "size": 1246326, "char_count": 10236, "status": "已提取文本", "reason": ""},
+  {"file": "物理光学课件\\物理光学 第一章2 光波的叠加与分析2026.10更新.pptx", "type": "课程课件", "ext": ".pptx", "size": 3945676, "char_count": 4775, "status": "已提取文本", "reason": ""},
+  {"file": "物理光学课件\\物理光学 第三章 光的衍射与现代光学2026.11.pptx", "type": "课程课件", "ext": ".pptx", "size": 7593538, "char_count": 16241, "status": "已提取文本", "reason": ""},
+  {"file": "物理光学课件\\物理光学 第二章 光的干涉及其应用2026.10.pdf", "type": "课程课件", "ext": ".pdf", "size": 5624595, "char_count": 25355, "status": "已提取文本", "reason": ""},
+  {"file": "物理光学课件\\物理光学 第二章 光的干涉及其应用2026.10.pptx", "type": "课程课件", "ext": ".pptx", "size": 15155792, "char_count": 22510, "status": "已提取文本", "reason": ""},
+  {"file": "物理光学课件\\物理光学 第二章2 多光束干涉与光学薄膜2026.11.pptx", "type": "课程课件", "ext": ".pptx", "size": 3430265, "char_count": 10576, "status": "已提取文本", "reason": ""},
+  {"file": "物理光学课件\\物理光学 第四章 光的偏振和偏振器件.pptx", "type": "课程课件", "ext": ".pptx", "size": 6173894, "char_count": 13500, "status": "已提取文本", "reason": ""},
+];

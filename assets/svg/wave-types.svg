@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+<style>
+.wf{stroke:#2b4a6b;stroke-width:2;fill:none}
+.wf2{stroke:#7fa8c9;stroke-width:1.4;fill:none}
+.ray{stroke:#c0392b;stroke-width:1.6;fill:none}
+.arr{stroke:#1f6f54;stroke-width:2;fill:none;marker-end:url(#ah)}
+.lbl{fill:#1f2d3d;font-size:15px}
+.small{fill:#51606f;font-size:12px}
+.box{fill:#f4f8fb;stroke:#cfe0ec;stroke-width:1}
+</style>
+<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1f6f54"/></marker></defs>
+
+<rect class="box" x="20" y="40" width="260" height="240" rx="10"/>
+<text class="lbl" x="150" y="70" text-anchor="middle">单色平面波</text>
+<line class="wf2" x1="70" y1="95" x2="70" y2="255"/><line class="wf2" x1="120" y1="95" x2="120" y2="255"/>
+<line class="wf2" x1="170" y1="95" x2="170" y2="255"/><line class="wf2" x1="220" y1="95" x2="220" y2="255"/>
+<line class="arr" x1="40" y1="175" x2="250" y2="175"/>
+<text class="small" x="150" y="280" text-anchor="middle">等相位面为平面，振幅不随距离变化</text>
+<rect class="box" x="320" y="40" width="260" height="240" rx="10"/>
+<text class="lbl" x="450" y="70" text-anchor="middle">单色球面波</text>
+<circle class="wf2" cx="450" cy="160" r="26"/><circle class="wf2" cx="450" cy="160" r="52"/><circle class="wf2" cx="450" cy="160" r="78"/>
+<circle cx="450" cy="160" r="4" fill="#c0392b"/>
+<line class="ray" x1="450" y1="160" x2="530" y2="110"/><line class="ray" x1="450" y1="160" x2="530" y2="210"/>
+<text class="small" x="450" y="280" text-anchor="middle">等相位面为球面，振幅 ∝1/r</text>
+</svg>

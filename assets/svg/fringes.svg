@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+<style>
+.wf{stroke:#2b4a6b;stroke-width:2;fill:none}
+.wf2{stroke:#7fa8c9;stroke-width:1.4;fill:none}
+.ray{stroke:#c0392b;stroke-width:1.6;fill:none}
+.arr{stroke:#1f6f54;stroke-width:2;fill:none;marker-end:url(#ah)}
+.lbl{fill:#1f2d3d;font-size:15px}
+.small{fill:#51606f;font-size:12px}
+.box{fill:#f4f8fb;stroke:#cfe0ec;stroke-width:1}
+</style>
+<defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#1f6f54"/></marker></defs>
+
+<rect class="box" x="20" y="40" width="260" height="240" rx="10"/>
+<text class="lbl" x="150" y="70" text-anchor="middle">等倾条纹（平行平板）</text>
+<circle class="wf2" cx="150" cy="165" r="22"/><circle class="wf2" cx="150" cy="165" r="44"/><circle class="wf2" cx="150" cy="165" r="66"/><circle class="wf2" cx="150" cy="165" r="86"/>
+<text class="small" x="150" y="280" text-anchor="middle">同心圆环；倾角相同形成同一级</text>
+<rect class="box" x="320" y="40" width="260" height="240" rx="10"/>
+<text class="lbl" x="450" y="70" text-anchor="middle">等厚条纹（楔形平板）</text>
+<line class="wf2" x1="360" y1="100" x2="360" y2="230"/><line class="wf2" x1="410" y1="100" x2="410" y2="230"/>
+<line class="wf2" x1="460" y1="100" x2="460" y2="230"/><line class="wf2" x1="510" y1="100" x2="510" y2="230"/>
+<line class="wf" x1="350" y1="230" x2="520" y2="100"/>
+<text class="small" x="450" y="280" text-anchor="middle">平行于楔棱的等距直条纹；厚度相同点轨迹</text>
+</svg>
