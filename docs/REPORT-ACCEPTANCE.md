@@ -319,7 +319,7 @@
 - 本轮改动文件：`index.html`（资源版本 o5→o6）、`js/app.js`、`js/lab.js`、`js/omml.js`、`js/sync.js`、新增 `docs/SYNC-SUPABASE.md`。
 - 推送方式：普通 `push origin main`，未强制推送、未删分支/标签、未改写历史。
 - 未入库：教材/讲义 PDF、课件 PPTX、录音、OCR 全量正文、实验报告、任何密钥与个人学习数据（已扫描确认无 `.pdf/.pptx/.m4a/.docx/.zip/data/raw/*.local.json` 被跟踪）。
-- 站点代码提交：`5e73c1af7b4c137f6c13394eae4e8aad343f96f0`（`410fad9 → 5e73c1a`，普通推送）；验收报告文档提交：`314f9198442b41fcd083ff06bae9264ce023fa66`；`git fetch` 后本地 HEAD 与 `origin/main` 一致。
+- 站点代码提交：`5e73c1af7b4c137f6c13394eae4e8aad343f96f0`（`410fad9 → 5e73c1a`，普通推送）；验收报告文档提交：`fe37270ae9b23caa5633a446d184bc9fac7ea060`（main HEAD）；`git fetch` 后本地 HEAD 与 `origin/main` 一致。
 - GitHub Pages：已构建并提供 `?v=20261231o6` 资源（旧版为 o5），线上地址 https://gsitong086-ops.github.io/Physical-Optics-Review/ 。
 - 线上实测（遍历 home / 公式速查 / 章节知识库 / 题库 / 我的复习 / 考前速查 / 课堂重点 / 资料中心 / 大纲 / 答题助手 / 全局搜索 / 交互实验室）：
   - 控制台错误 **0**、KaTeX 警告 **0**、网络 404 **0**；8 张 SVG 全部 `ok`，KaTeX 脚本/样式/字体在线。
