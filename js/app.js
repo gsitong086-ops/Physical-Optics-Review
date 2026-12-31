@@ -13,6 +13,10 @@
   var A4 = window.KB_A4 || null;
   var SYLLABUS = window.KB_SYLLABUS || null;
   var QUIZ = (window.KB_QUIZ || []).concat(window.KB_QUIZ_EXTRA || []).concat(window.KB_QUIZ_EXTRA2 || []);
+  var LAB = window.OpticsLab ? window.OpticsLab.list() : [];
+  var OMML = window.KB_OMML || [];
+  var LAB_BY_POINT = {};
+  LAB.forEach(function (a) { if (a.point) LAB_BY_POINT[a.point] = a; });
 
   // 知识点深化：把已核实的公式（formulas.js）挂到对应知识点；公式符号/单位/条件/物理意义/推导/示例
   // 全部复用公式库既有条目，不在此重复编写 LaTeX；point 级补充说明仅在已有课件/大纲依据时填写。
@@ -219,6 +223,7 @@
     current = view;
     document.querySelectorAll(".nav-item").forEach(function (b) { b.classList.toggle("active", b.dataset.view === view); });
     setSideOpen(false);
+    if (window.OpticsLab) window.OpticsLab.stopAll();
     render();
   }
 
@@ -264,6 +269,41 @@
 
     content.querySelectorAll("[data-point]").forEach(function (n) { n.onclick = function () { openPoint(n.dataset.point); }; });
     content.querySelectorAll("[data-g]").forEach(function (n) { n.onclick = function () { doSearch(n.dataset.g, "knowledge"); }; });
+  }
+
+  // ---------- 渲染：交互实验室 ----------
+  var labOpen = null;
+  function renderLab() {
+    if (!LAB.length) { content.innerHTML = '<div class="card">交互实验室未加载。</div>'; return; }
+    if (labOpen && window.OpticsLab && window.OpticsLab.byId[labOpen]) { renderLabDetail(labOpen); return; }
+    var html = '<h1>交互实验室</h1><p class="src">本地 Canvas 数学模型，离线可用；每个动画对应大纲内知识点，可调节参数观察物理过程变化。</p><div class="lab-grid">';
+    LAB.forEach(function (a) {
+      var ch = CHAPTERS.find(function (c) { return c.id === a.chapter; });
+      html += '<div class="lab-card" data-lab="' + esc(a.id) + '"><div class="lab-title">🧪 ' + esc(a.title) + "</div>" +
+        '<div class="lab-meta">' + esc(ch ? "第" + ch.no + "章 " + ch.title : a.chapter) + "</div>" +
+        '<div class="lab-desc">' + esc(a.model) + "</div></div>";
+    });
+    html += "</div>";
+    content.innerHTML = html;
+    content.querySelectorAll("[data-lab]").forEach(function (n) {
+      n.onclick = function () { labOpen = n.dataset.lab; renderLab(); };
+    });
+  }
+  function renderLabDetail(id) {
+    var a = window.OpticsLab.byId[id];
+    var ch = CHAPTERS.find(function (c) { return c.id === a.chapter; });
+    content.innerHTML = '<div class="lab-detail">' +
+      '<button class="btn-ghost" id="labBack">← 返回实验室</button>' +
+      "<h2>" + esc(a.title) + "</h2>" +
+      '<div class="lab-meta">' + esc(ch ? "第" + ch.no + "章 " + ch.title : "") + "</div>" +
+      '<div class="lab-note">' + esc(a.model) + "</div>" +
+      '<div class="lab-formula">' + richText(a.formula) + "</div>" +
+      '<div class="lab-note">👀 观察要点：' + esc(a.observe) + "</div>" +
+      '<div class="lab-stage" id="labStage"></div>' +
+      '<div class="src">来源：' + esc(a.source) + "</div></div>";
+    document.getElementById("labBack").onclick = function () { labOpen = null; nav("lab"); };
+    window.OpticsLab.mount(document.getElementById("labStage"), id);
+    renderMath(content);
   }
 
   // ---------- 渲染：知识库 ----------
@@ -313,6 +353,8 @@
       return esc(r);
     }).join("；") + "</div>";
     if (pitfalls.length) h += '<div class="pitfall">⚠️ 易错：' + pitfalls.map(function (x) { return richText(x, kw); }).join("；") + "</div>";
+    var anim = LAB_BY_POINT[p.id];
+    if (anim) h += '<div class="block-label">交互演示</div><span class="anim-chip" data-lab="' + esc(anim.id) + '">🧪 ' + esc(anim.title) + "</span>";
     h += fmtSources(p.sources);
     h += pointActions(p);
     var note = state.notes[p.id];
@@ -408,6 +450,9 @@
     });
     scope.querySelectorAll("[data-rel]").forEach(function (a) {
       a.onclick = function (e) { e.preventDefault(); openPoint(a.dataset.rel); };
+    });
+    scope.querySelectorAll("[data-lab]").forEach(function (c) {
+      c.onclick = function () { labOpen = c.dataset.lab; nav("lab"); };
     });
   }
 
@@ -565,6 +610,21 @@
     }
     document.getElementById("fSearch").oninput = function () { draw(this.value.trim()); };
     draw("");
+    if (OMML.length) {
+      var omHtml = '<details class="card" style="margin-top:16px;"><summary class="chapter-head"><span>课件 OMML 公式提取（' + OMML.length + " 条）</span></summary>" +
+        '<div class="src" style="margin:6px 0 10px;">直接解析课件 PPTX 内部数学节点所得；多数课件公式以文本/图片形式存在，未以 OMML 存储，故此处条目较少。标“待核对”的公式需对照课件原件确认符号与正负号。</div><div class="grid">';
+      OMML.forEach(function (o) {
+        var badge = o.status === "已转换" ? '<span class="badge master">已转换</span>' : o.status === "待核对" ? '<span class="badge warn">待核对</span>' : '<span class="badge">非公式</span>';
+        omHtml += '<div class="lab-card"><div class="lab-meta">' + esc(o.ppt) + " · 第 " + o.slide + " 页 " + badge + "</div>" +
+          '<div class="lab-formula"><span class="math math-inline" data-latex="' + esc(o.latex) + '">' + esc(o.raw) + "</span></div>" +
+          '<div class="src">原始文本：' + esc(o.raw) + "</div></div>";
+      });
+      omHtml += "</div></details>";
+      var omWrap = document.createElement("div");
+      omWrap.innerHTML = omHtml;
+      box.appendChild(omWrap);
+      renderMath(omWrap);
+    }
   }
 
   // ---------- 答题助手 ----------
@@ -950,6 +1010,9 @@
       };
       r.readAsText(f, "utf-8");
     };
+    var syncBox = document.createElement("div");
+    content.appendChild(syncBox);
+    if (window.OpticsSync) window.OpticsSync.attach(syncBox, state, function (merged) { state = merged; save(); render(); });
   }
 
   // ---------- 渲染：课程教学大纲 ----------
@@ -1048,6 +1111,7 @@
       case "a4": renderA4(); break;
       case "teacher": renderTeacher(); break;
       case "formulas": renderFormulas(); break;
+      case "lab": renderLab(); break;
       case "assistant": renderAssistant(); break;
       case "sources": renderSources(); break;
       case "quick": renderQuick(); break;

@@ -240,6 +240,30 @@ details > summary { cursor:pointer; font-weight:600; padding:8px 0; }
 .fig-card.fig-wide { grid-column: 1 / -1; }
 .fig-card.fig-wide .fig-img-wrap img { max-width:520px; max-height:320px; }
 
+/* ===== 交互实验室 ===== */
+.lab-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:16px; margin:14px 0; }
+.lab-card { border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--panel); }
+.lab-card .lab-title { font-weight:600; font-size:15px; margin-bottom:4px; }
+.lab-card .lab-meta { color:var(--text-2); font-size:12px; margin-bottom:8px; }
+.lab-card .lab-desc { font-size:13px; color:var(--text-2); line-height:1.6; }
+.lab-stage { display:flex; justify-content:center; background:var(--bg); border-radius:8px; padding:8px; }
+.lab-stage canvas { max-width:100%; height:auto; border-radius:8px; }
+.lab-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0 6px; }
+.lab-sliders { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:8px 18px; margin:10px 0; }
+.lab-slider-row { display:flex; align-items:center; gap:10px; font-size:13px; }
+.lab-slider-row label { flex:0 0 118px; color:var(--text-2); }
+.lab-slider-row input[type=range] { flex:1; min-width:0; }
+.lab-val { flex:0 0 64px; text-align:right; font-variant-numeric:tabular-nums; color:var(--accent-2); }
+.lab-detail { border:1px solid var(--border); border-radius:12px; padding:16px; background:var(--panel); margin:14px 0; }
+.lab-note { font-size:13px; color:var(--text-2); line-height:1.7; margin:8px 0; }
+.lab-formula { margin:10px 0; }
+.anim-chip { display:inline-flex; align-items:center; gap:6px; background:var(--chip); color:var(--accent); border:1px solid var(--chip); border-radius:999px; padding:2px 11px; font-size:12px; cursor:pointer; margin:4px 4px 0 0; }
+.anim-chip:hover { background:var(--accent); color:#fff; }
+@media (max-width: 600px) {
+  .lab-slider-row label { flex:0 0 96px; font-size:12px; }
+  .lab-stage canvas { height:auto; }
+}
+
 /* 图片放大灯箱 */
 #lightbox { position:fixed; inset:0; background:rgba(10,15,25,.88); display:none; align-items:center; justify-content:center; z-index:100; padding:30px; }
 #lightbox.open { display:flex; }
