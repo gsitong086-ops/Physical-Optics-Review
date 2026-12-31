@@ -68,55 +68,24 @@
   function stripAns(t) { return String(t == null ? "" : t).replace(/^参考答案[（(][^）)]*[)）]\s*：?/, "").replace(/^参考答案\s*：?/, ""); }
   function escapeReg(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
-  // ---- 行内数学量名 → KaTeX 排版映射（多字母下标用 \mathrm；未列入的单字母下标走通用兜底） ----
-  // 仅作用于进入页面的文本字段；不删除字符、不做全局下划线替换，中文文本中无 ASCII 下划线故不受影响。
-  var MATH_MAP = {
-    "e_p": "E_p", "p_peak": "P_{\\mathrm{peak}}", "p_avg": "P_{\\mathrm{avg}}",
-    "i_peak": "I_{\\mathrm{peak}}", "g_th": "G_{\\mathrm{th}}", "i_s": "I_s",
-    "m_l": "M_L", "m_s": "M_s", "n_i": "n_i", "g_i": "g_i", "z_r": "z_R",
-    "e_g": "E_g", "t_m": "T_m", "m_mn": "M_{mn}", "m_y": "M_y", "i_p": "I_p",
-    "ν_q": "\\nu_q", "ν_f": "\\nu_F", "ν_n": "\\nu_N", "ν_c": "\\nu_C", "ν_d": "\\nu_D",
-    "τ_r": "\\tau_R", "δ_d": "\\delta_d", "ω_m": "\\omega_m", "τ_c": "\\tau_c",
-    "ν_m": "\\nu_m", "λ_m": "\\lambda_m",
-    "w_0": "w_0", "e_f": "E_F", "u_r": "u_R", "a_0": "a_0",
-    "r_1": "R_1", "r_2": "R_2", "g_1": "g_1", "g_2": "g_2",
-    "n_1": "n_1", "n_2": "n_2", "e_1": "E_1", "e_2": "E_2",
-    "i_0": "I_0", "a_nm": "A_{nm}", "v_m": "v_m", "u_q": "u_q", "m_mn": "M_{mn}",
-    "α_i": "\\alpha_i", "n_th": "n_{\\mathrm{th}}", "i_th": "I_{\\mathrm{th}}",
-    "ν_gain": "\\nu_{\\mathrm{gain}}", "w_s": "w_s", "p_m": "P_m",
-    "t_opt": "t_{\\mathrm{opt}}", "w_orig": "w_0", "n_0": "n_0", "e_z": "E_z", "a_i": "A_i"
-  };
-  var GREEK = { "ν": "\\nu", "τ": "\\tau", "δ": "\\delta", "ω": "\\omega", "λ": "\\lambda",
-    "α": "\\alpha", "β": "\\beta", "γ": "\\gamma", "μ": "\\mu", "σ": "\\sigma",
-    "θ": "\\theta", "π": "\\pi", "φ": "\\varphi", "ρ": "\\rho", "Δ": "\\Delta" };
-  var MATH_TOKENS = Object.keys(MATH_MAP).sort(function (a, b) { return b.length - a.length; });
-  var MATH_RE = new RegExp(MATH_TOKENS.map(escapeReg).concat(["[A-Za-z\\u0370-\\u03FF]_[A-Za-z0-9]+"]).join("|"), "g");
-  function mathSpan(token) {
-    var low = token.toLowerCase();
-    var latex = MATH_MAP[low];
-    if (!latex) {
-      var mm = token.match(/^([A-Za-z\u0370-\u03FF])_([A-Za-z0-9]+)$/);
-      if (mm) {
-        var gk = GREEK[mm[1]];
-        var base = gk || mm[1];
-        var sub = mm[2];
-        // 多字母拉丁下标按物理量符号用罗马体排版，避免整体斜体
-        if (/^[A-Za-z]{2,}$/.test(sub)) sub = "\\mathrm{" + sub + "}";
-        latex = base + "_{" + sub + "}";
-      }
-      if (!latex) latex = token;
-    }
-    return '<span class="math math-inline" data-latex="' + esc(latex) + '">' + esc(token) + "</span>";
+  // 行内/独立公式由数据中的 \(...\) 与 \[...\] 定界符标注；其余中文按普通文本转义并高亮关键词。
+  var MATH_DELIM_RE = /\\\[([\s\S]*?)\\\]|\\\(([\s\S]*?)\\\)/g;
+  function mathSpan(latex, display) {
+    var t = String(latex == null ? "" : latex).trim();
+    var cls = display ? "math math-display" : "math math-inline";
+    var tag = display ? "div" : "span";
+    return "<" + tag + ' class="' + cls + '" data-latex="' + esc(t) + '">' + esc(t) + "</" + tag + ">";
   }
   function plainRich(text, kw) { return highlight(text, kw); }
-  // 把纯文本中夹杂的数学量名交给 KaTeX 行内渲染；其余文字按普通文本转义并高亮关键词。
+  // 把数据中标注的公式交给 KaTeX 行内/块级渲染；其余文字按普通文本转义并高亮关键词。
   function richText(text, kw) {
     if (text == null) return "";
     var s = String(text), out = "", last = 0, m;
-    MATH_RE.lastIndex = 0;
-    while ((m = MATH_RE.exec(s))) {
+    MATH_DELIM_RE.lastIndex = 0;
+    while ((m = MATH_DELIM_RE.exec(s))) {
       out += plainRich(s.slice(last, m.index), kw);
-      out += mathSpan(m[0]);
+      var display = m[1] != null;
+      out += mathSpan(display ? m[1] : m[2], display);
       last = m.index + m[0].length;
     }
     out += plainRich(s.slice(last), kw);
@@ -533,9 +502,10 @@
         return '<div class="result" data-id="' + esc(it.id) + '" data-type="' + esc(it.type) + '">' +
           '<div class="point-title">[' + esc(it.type) + "] " + highlight(it.title, qInput.value) + "</div>" +
           '<div class="src">' + esc(it.chapter) + "</div>" +
-          '<div>' + highlight((it.text || "").slice(0, 160), qInput.value) + ((it.text || "").length > 160 ? "…" : "") + "</div>" +
+          '<div>' + richText((it.text || "").slice(0, 160), qInput.value) + ((it.text || "").length > 160 ? "…" : "") + "</div>" +
           fmtSources(it.source) + "</div>";
       }).join("");
+      renderMath(box);
       box.querySelectorAll(".result").forEach(function (n) {
         n.onclick = function () {
           var id = n.dataset.id, type = n.dataset.type;
@@ -639,7 +609,7 @@
       }).join("") + "</ul>";
       if (formulaRefs.length) {
         ans += "<h3>可引用的公式依据</h3><ul>" + formulaRefs.map(function (f) {
-          return "<li><b>" + esc(f.name) + "</b>：" + richText(f.expr) + "</li>";
+          return "<li><b>" + esc(f.name) + '</b>：<span class="math math-inline" data-latex="' + esc(f.latex || "") + '"></span></li>';
         }).join("") + "</ul>";
       }
       out.innerHTML = '<div class="answer-box"><div class="src">题型：' + esc(type) + " ｜ 题目：" + esc(q) + "</div>" + ans +

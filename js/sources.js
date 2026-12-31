@@ -1,6 +1,6 @@
 // 自动生成：课程原始资料清单（勿手改）。状态基于本地实际读取结果。
 window.KB_SOURCES = [
-  {"file": "学生汇报_偏振光的原理与应用.pptx", "type": "学生汇报", "ext": ".pptx", "size": 5199546, "char_count": 2311, "status": "已提取文本", "reason": ""},
+  {"file": "学生汇报_物理光学汇报_偏振光的原理与应用.pptx", "type": "学生汇报", "ext": ".pptx", "size": 5199546, "char_count": 2311, "status": "已提取文本", "reason": ""},
   {"file": "实验6、7报告.docx", "type": "实验报告", "ext": ".docx", "size": 1322873, "char_count": 363, "status": "已提取文本", "reason": ""},
   {"file": "实验6、7报告（同一次实验）.docx", "type": "实验报告", "ext": ".docx", "size": 1328029, "char_count": 386, "status": "已提取文本", "reason": ""},
   {"file": "实验8报告.docx", "type": "实验报告", "ext": ".docx", "size": 231871, "char_count": 404, "status": "已提取文本", "reason": ""},

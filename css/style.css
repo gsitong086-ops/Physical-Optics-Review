@@ -140,6 +140,7 @@ details > summary { cursor:pointer; font-weight:600; padding:8px 0; }
 .math { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 .math-display { display: block; text-align: center; margin: 10px 0; padding: 6px 4px; }
 .math .katex { font-size: 1.05em; }
+.math-inline { white-space: nowrap; }
 
 /* 来源标签 */
 .src-tag { display:inline-block; border-radius:6px; padding:0 6px; font-size:11px; margin-right:4px; }
@@ -231,13 +232,13 @@ details > summary { cursor:pointer; font-weight:600; padding:8px 0; }
 .fig-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:16px; margin:14px 0; }
 .fig-card { border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--panel); margin:0; }
 .fig-card .fig-img-wrap { display:flex; justify-content:center; background:var(--bg); border-radius:8px; padding:10px; }
-.fig-card img { width:100%; max-width:760px; height:auto; border-radius:8px; cursor:zoom-in; }
+.fig-card img { width:auto; max-width:520px; max-height:320px; height:auto; margin:0 auto; display:block; object-fit:contain; border-radius:8px; cursor:zoom-in; }
 .fig-title { font-weight:600; margin:10px 0 4px; font-size:14px; }
 .fig-caption { color:var(--text-2); font-size:13px; line-height:1.6; }
 .fig-src { color:var(--text-2); font-size:11px; margin-top:6px; }
 /* 横向大图 / 光路图 / 能级图允许更宽展示 */
 .fig-card.fig-wide { grid-column: 1 / -1; }
-.fig-card.fig-wide .fig-img-wrap img { max-width: 960px; }
+.fig-card.fig-wide .fig-img-wrap img { max-width:520px; max-height:320px; }
 
 /* 图片放大灯箱 */
 #lightbox { position:fixed; inset:0; background:rgba(10,15,25,.88); display:none; align-items:center; justify-content:center; z-index:100; padding:30px; }
