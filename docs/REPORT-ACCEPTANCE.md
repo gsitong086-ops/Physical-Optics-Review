@@ -414,7 +414,7 @@ python -m http.server 8137 --bind 127.0.0.1
 
 - 改动文件：`css/style.css`、`index.html`（资源版本 `20261231o6` → `20270101r4`）、`js/app.js`、`js/lab.js`、`js/quiz.js`。
 - 普通快进推送：`8b39d46..9f66c2a main -> main`，未 force push、未删分支/标签、未改写历史。
-- 提交 SHA：`9f66c2a933f9e93dcb7f166cd806b463059f9529`；本地 `HEAD = origin/main` 一致。
+- 代码提交：`9f66c2a933f9e93dcb7f166cd806b463059f9529`；文档提交：`7f1ffca812f10021f22ef0e8e9f79f06b039a6a0`；最终 main HEAD = `7f1ffca812f10021f22ef0e8e9f79f06b039a6a0`，本地与 `origin/main` 一致。
 - 线上实测：https://gsitong086-ops.github.io/Physical-Optics-Review/ 题库 200 张卡片、13 题型芯片齐全；知识库 8 个内嵌动画画布均挂载；知识点页 656 处 KaTeX 渲染；控制台 0 错误、资源无 404。
 
 ### 9.G 未完成与阻塞项（如实记录，未伪造完成）
