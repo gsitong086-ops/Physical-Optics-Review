@@ -281,3 +281,28 @@ details > summary { cursor:pointer; font-weight:600; padding:8px 0; }
 .q-badges { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 #lightbox .lb-close { position:absolute; top:18px; right:22px; color:#fff; font-size:30px; cursor:pointer; background:none; border:0; }
 #lightbox .lb-cap { position:absolute; bottom:16px; left:50%; transform:translateX(-50%); color:#e2e8f0; font-size:13px; max-width:80%; text-align:center; }
+
+/* 题库作答控件 */
+.q-opts, .q-judge { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+.q-opt { display:flex; align-items:flex-start; gap:8px; cursor:pointer; padding:7px 10px; border:1px solid var(--border); border-radius:8px; background:var(--panel-2); font-size:14px; }
+.q-opt:hover { border-color:var(--accent); }
+.q-opt input { margin-top:5px; flex-shrink:0; }
+.q-fill, .q-draft { width:100%; margin:10px 0; padding:9px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font-family:inherit; font-size:14px; }
+.q-draft { resize:vertical; }
+.q-submit { display:flex; align-items:center; gap:10px; margin:8px 0; }
+.q-result { font-size:13px; font-weight:600; }
+.q-formulas { margin:6px 0; }
+.q-formulas .anim-chip { font-size:12px; }
+
+/* 知识点内嵌动画 */
+.point-lab { border:1px solid var(--border); border-radius:12px; background:var(--panel-2); padding:12px; margin:10px 0; }
+.point-lab .lab-title { font-weight:600; font-size:14px; }
+.point-lab-stage { margin:8px 0; }
+.point-lab-stage .lab-stage { background:var(--bg); border-radius:8px; padding:8px; justify-content:center; }
+.lab-bar-inline { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:6px; }
+.point-quiz { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; }
+.point-quiz .anim-chip { cursor:pointer; }
+@media (max-width: 600px) {
+  .point-lab { padding:10px; }
+  .q-opt { font-size:13px; }
+}

@@ -46,7 +46,7 @@
 
   // ---------- 本地持久化 ----------
   var LS_KEY = "optics_review_v1";
-  var state = { favs: [], mastered: [], notes: {}, mistakes: [], recent: [], theme: "light" };
+  var state = { favs: [], mastered: [], notes: {}, mistakes: [], recent: [], theme: "light", quizAttempts: {}, quizDrafts: {} };
   try {
     var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
     if (saved) state = Object.assign(state, saved);
@@ -354,7 +354,17 @@
     }).join("；") + "</div>";
     if (pitfalls.length) h += '<div class="pitfall">⚠️ 易错：' + pitfalls.map(function (x) { return richText(x, kw); }).join("；") + "</div>";
     var anim = LAB_BY_POINT[p.id];
-    if (anim) h += '<div class="block-label">交互演示</div><span class="anim-chip" data-lab="' + esc(anim.id) + '">🧪 ' + esc(anim.title) + "</span>";
+    if (anim) h += '<div class="block-label">交互演示</div>' +
+      '<div class="point-lab">' +
+        '<div class="lab-title">🧪 ' + esc(anim.title) + "</div>" +
+        '<div class="lab-formula">' + richText(anim.formula) + "</div>" +
+        '<div class="lab-note">👀 观察要点：' + esc(anim.observe) + "</div>" +
+        '<div class="point-lab-stage" data-lab-inline="' + esc(anim.id) + '"></div>' +
+        '<div class="lab-bar-inline"><span class="src">来源：' + esc(anim.source) + "</span><span class=\"anim-chip\" data-lab=\"" + esc(anim.id) + "\">在实验室打开 ↗</span></div>" +
+      "</div>";
+    var relQ = QUIZ.filter(function (q) { return q.point === p.id; });
+    if (relQ.length) h += '<div class="block-label">关联练习（' + relQ.length + "）</div><div class=\"point-quiz\">" +
+      relQ.map(function (q) { return '<span class="anim-chip" data-quiz="' + esc(q.id) + '">' + esc(quizTypeLabel(q.type)) + " · " + esc(q.topic) + "</span>"; }).join("") + "</div>";
     h += fmtSources(p.sources);
     h += pointActions(p);
     var note = state.notes[p.id];
@@ -404,6 +414,7 @@
       });
       html += "</details>";
     });
+    if (window.OpticsLab) window.OpticsLab.stopAll();
     content.innerHTML = html;
 
     content.querySelectorAll("#kbChapBar .chap-btn").forEach(function (b) {
@@ -419,6 +430,7 @@
     bindPointActions(content);
     bindLightbox(content);
     renderMath(content);
+    mountInlineLabs(content);
   }
 
   function openPoint(id) {
@@ -453,6 +465,17 @@
     });
     scope.querySelectorAll("[data-lab]").forEach(function (c) {
       c.onclick = function () { labOpen = c.dataset.lab; nav("lab"); };
+    });
+    scope.querySelectorAll("[data-quiz]").forEach(function (c) {
+      c.onclick = function (e) { e.stopPropagation(); nav("quiz"); setTimeout(function () { renderQuiz(c.dataset.quiz); }, 60); };
+    });
+  }
+
+  function mountInlineLabs(scope) {
+    (scope || content).querySelectorAll("[data-lab-inline]").forEach(function (el) {
+      if (el.dataset.mounted || !window.OpticsLab) return;
+      el.dataset.mounted = "1";
+      window.OpticsLab.mount(el, el.dataset.labInline, { autoplay: false });
     });
   }
 
@@ -692,8 +715,17 @@
   }
 
   // ---------- 题目专区 ----------
-  var QUIZ_TYPES = ["单项选择题", "多项选择题", "填空题", "名词解释", "简答题", "计算题", "综合分析题"];
-  var QUIZ_TYPE_LABEL = { "名词解释": "名词解释题" };
+  var QUIZ_TYPES = ["单项选择题", "多项选择题", "判断题", "填空题", "名词解释", "简答题",
+    "公式应用题", "计算题", "公式推导题", "物理过程分析题", "光路图分析题",
+    "实验原理与现象分析题", "综合应用题"];
+  var QUIZ_TYPE_LABEL = {
+    "单项选择题": "单选", "多项选择题": "多选", "判断题": "判断", "填空题": "填空",
+    "名词解释": "名词解释", "简答题": "简答", "公式应用题": "公式应用", "计算题": "计算",
+    "公式推导题": "公式推导", "物理过程分析题": "过程分析", "光路图分析题": "光路分析",
+    "实验原理与现象分析题": "实验分析", "综合应用题": "综合应用"
+  };
+  var OBJECTIVE_TYPES = ["单项选择题", "多项选择题", "判断题", "填空题"];
+  function isObjective(t) { return OBJECTIVE_TYPES.indexOf(t) >= 0; }
   function quizTypeLabel(t) { return QUIZ_TYPE_LABEL[t] || t; }
   function quizSourceBadge(src) {
     var map = { "辅助练习题": "warn", "课堂作业": "master", "课件例题": "master", "教材习题": "warn", "生成练习": "warn", "期中试卷": "master" };
@@ -703,8 +735,29 @@
   function mistakeIds() {
     return new Set(state.mistakes.map(function (m) { return m && m.qid; }).filter(Boolean));
   }
-  function renderQuiz() {
-    var fType = "all", fChap = "all", fKw = "", fScope = "all", fOrder = "order";
+  function normText(s) {
+    return String(s == null ? "" : s).toLowerCase().replace(/[\s\-\_\,\.\;\:\!\?\(\)（）/、"'’]/g, "");
+  }
+  function evalQuiz(q, ans) {
+    if (q.type === "单项选择题") {
+      var correct = (q.options || []).findIndex(function (o) { return o.ok; });
+      return ans === correct;
+    }
+    if (q.type === "多项选择题") {
+      var correctSet = (q.options || []).map(function (o, i) { return o.ok ? i : -1; }).filter(function (i) { return i >= 0; }).sort().join(",");
+      var userSet = (ans || []).slice().sort().join(",");
+      return correctSet === userSet;
+    }
+    if (q.type === "判断题") return !!ans === !!q.judge;
+    if (q.type === "填空题") {
+      var n = normText(ans);
+      if (!n) return false;
+      return (q.keys || []).some(function (k) { var nk = normText(k); return n === nk || n.indexOf(nk) >= 0; });
+    }
+    return null;
+  }
+  function renderQuiz(scrollId) {
+    var fType = "all", fChap = "all", fScope = "all", fOrder = "order", fDiff = "all", fKw = "";
 
     var chapOpts = ["all"].concat(CHAPTERS.map(function (c) { return c.id; })).map(function (id) {
       var c = CHAPTERS.find(function (x) { return x.id === id; });
@@ -712,12 +765,13 @@
     }).join("");
 
     content.innerHTML = '<h1>题目专区</h1>' +
-      '<div class="src">题目按题型分类，可按章节组合筛选。本站题目均为依据课程知识点整理的辅助练习题，参考答案非老师标准答案；教材为扫描版，涉及数值请以教材/课件原件核对，资料未提供答案的题目已如实标注。</div>' +
+      '<div class="src">题目按章节、题型、难度筛选；客观题可提交判分，主观题提供参考答案与答题要点。本站题目均为依据课程知识点整理的辅助练习题，参考答案非老师标准答案；教材为扫描版，涉及数值请以教材/课件原件核对。</div>' +
       '<div class="quiz-chips" id="qTypeChips"></div>' +
       '<div class="quiz-toolbar"><select id="qChap">' + chapOpts + "</select>" +
-      '<select id="qScope"><option value="all">全部题目</option><option value="fav">只看收藏</option><option value="mistake">只看错题</option></select>' +
+      '<select id="qScope"><option value="all">全部题目</option><option value="fav">只看收藏</option><option value="mistake">只看错题</option><option value="weak">只练薄弱知识点</option></select>' +
+      '<select id="qDiff"><option value="all">全部难度</option><option value="易">易</option><option value="中">中</option><option value="难">难</option></select>' +
       '<select id="qOrder"><option value="order">顺序练习</option><option value="random">随机练习</option></select>' +
-      '<input id="qKw" placeholder="关键词搜索题干 / 知识点…"></div>' +
+      '<input id="qKw" placeholder="关键词搜索题干 / 知识点 / 公式…"></div>' +
       '<div id="qStat" class="meta-mini" style="margin-bottom:10px;"></div><div id="qList"></div>';
 
     var box = document.getElementById("qList"), stat = document.getElementById("qStat");
@@ -740,15 +794,123 @@
       return QUIZ.filter(function (q) {
         if (fType !== "all" && q.type !== fType) return false;
         if (fChap !== "all" && q.chapter !== fChap) return false;
+        if (fDiff !== "all" && q.difficulty !== fDiff) return false;
         if (fScope === "fav" && !state.favs.includes(q.id)) return false;
         if (fScope === "mistake" && !mids.has(q.id)) return false;
+        if (fScope === "weak" && state.mastered.includes(q.point)) return false;
         if (fKw) {
-          var hay = (q.question + " " + (q.options || []).join(" ") + " " + q.answer + " " + q.topic).toLowerCase();
+          var hay = (q.question + " " + q.topic + " " + q.answer + " " + (q.formulas || []).join(" ")).toLowerCase();
           if (hay.indexOf(fKw.toLowerCase()) < 0) return false;
         }
         return true;
       });
     }
+
+    function formulaChips(q) {
+      if (!q.formulas || !q.formulas.length) return "";
+      return '<div class="q-formulas">' + q.formulas.map(function (fid) {
+        var f = FMAP[fid]; if (!f) return "";
+        return '<span class="anim-chip" data-formula="' + esc(fid) + '">∑ ' + richText(f.name) + "</span>";
+      }).join("") + "</div>";
+    }
+
+    function controlsHtml(q, attempt) {
+      var aid = esc(q.id);
+      if (q.type === "单项选择题") {
+        var sel = attempt ? attempt.ans : -1;
+        return '<div class="q-opts">' + (q.options || []).map(function (o, i) {
+          return '<label class="q-opt"><input type="radio" name="r_' + aid + '" value="' + i + '"' + (sel === i ? " checked" : "") + "> " + richText(o.t) + "</label>";
+        }).join("") + "</div>";
+      }
+      if (q.type === "多项选择题") {
+        var selM = attempt && Array.isArray(attempt.ans) ? attempt.ans : [];
+        return '<div class="q-opts">' + (q.options || []).map(function (o, i) {
+          return '<label class="q-opt"><input type="checkbox" name="m_' + aid + '" value="' + i + '"' + (selM.indexOf(i) >= 0 ? " checked" : "") + "> " + richText(o.t) + "</label>";
+        }).join("") + "</div>";
+      }
+      if (q.type === "判断题") {
+        var selJ = attempt ? attempt.ans : null;
+        return '<div class="q-judge">' +
+          '<label class="q-opt"><input type="radio" name="j_' + aid + '" value="1"' + (selJ === true ? " checked" : "") + "> 正确</label>" +
+          '<label class="q-opt"><input type="radio" name="j_' + aid + '" value="0"' + (selJ === false ? " checked" : "") + "> 错误</label></div>";
+      }
+      if (q.type === "填空题") {
+        return '<input class="q-fill" id="fill_' + aid + '" placeholder="填入关键答案（支持同义词匹配）" value="' + esc(attempt ? attempt.ans : "") + '">';
+      }
+      // 主观题：草稿文本框
+      return '<textarea class="q-draft" id="draft_' + aid + '" rows="4" placeholder="可在此先写下自己的作答要点，再对照参考答案自评（仅保存在本机）。">' + esc((state.quizDrafts && state.quizDrafts[q.id]) || "") + "</textarea>";
+    }
+
+    function detailsHtml(q, opened) {
+      var ans = q.answer ? richText(stripAns(q.answer)).replace(/\n/g, "<br>") : "";
+      var keys = (q.keyPoints || []).map(function (k) { return "<li>" + richText(k) + "</li>"; }).join("");
+      return '<details class="q-detail"' + (opened ? " open" : "") + "><summary>查看参考答案 / 答题要点</summary>" +
+        (ans ? '<div class="def" style="white-space:normal;">参考答案：' + ans + "</div>" : "") +
+        (keys ? "<div><b>答题要点：</b><ul>" + keys + "</ul></div>" : "") +
+        (q.analysis ? '<div class="src">解析：' + richText(q.analysis) + "</div>" : "") +
+        (q.ref ? '<div class="src">依据：' + richText(q.ref) + "</div>" : "") +
+        (q.note ? '<div class="src-note">备注：' + richText(q.note) + "</div>" : "") +
+      "</details>";
+    }
+
+    function buildCard(q) {
+      var attempt = state.quizAttempts[q.id];
+      var fav = state.favs.includes(q.id), mas = state.mastered.includes(q.id);
+      var mis = mistakeIds().has(q.id);
+      var ch = CHAPTERS.find(function (c) { return c.id === q.chapter; });
+      var resBadge = "";
+      if (attempt) {
+        resBadge = attempt.ok === true ? '<span class="badge master">✔ 回答正确</span>'
+          : attempt.ok === false ? '<span class="badge warn">✘ 回答错误</span>' : '<span class="badge">已自评</span>';
+      }
+      var diffBadge = q.difficulty ? '<span class="badge">' + esc(q.difficulty) + "</span>" : "";
+      return '<div class="point q-card" id="' + esc(q.id) + '">' +
+        '<div class="point-head"><div class="q-badges">' +
+          '<span class="badge">' + esc(quizTypeLabel(q.type)) + "</span> " + diffBadge + quizSourceBadge(q.source) +
+          ' <span class="badge">第' + (ch ? ch.no : "?") + "章 " + esc(chapterOf(q.chapter)) + "</span> " + resBadge + "</div>" +
+        '<div class="actions">' +
+          '<button class="btn-ghost" data-qact="fav" data-qid="' + esc(q.id) + '">' + (fav ? "⭐ 已收藏" : "☆ 收藏") + "</button>" +
+          '<button class="btn-ghost" data-qact="master" data-qid="' + esc(q.id) + '">' + (mas ? "✅ 已掌握" : "标记掌握") + "</button>" +
+          '<button class="btn-ghost" data-qact="mis" data-qid="' + esc(q.id) + '">' + (mis ? "✔ 已入错题" : "＋ 加入错题") + "</button>" +
+        "</div></div>" +
+        '<div class="q-topic">知识点：<a class="rel-chip" data-point="' + esc(q.point) + '">' + richText(q.topic) + "</a></div>" +
+        formulaChips(q) +
+        '<div class="q-question">' + richText(q.question) + "</div>" +
+        controlsHtml(q, attempt) +
+        (isObjective(q.type) ? '<div class="q-submit"><button class="btn-ghost" data-qact="submit" data-qid="' + esc(q.id) + '">提交判分</button><span class="q-result" id="res_' + esc(q.id) + '"></span></div>' : "") +
+        detailsHtml(q, !!attempt) +
+      "</div>";
+    }
+
+    function readAnswer(q) {
+      var aid = q.id;
+      if (q.type === "单项选择题") {
+        var r = document.querySelector('input[name="r_' + aid + '"]:checked');
+        return r ? +r.value : -1;
+      }
+      if (q.type === "多项选择题") {
+        return Array.prototype.map.call(document.querySelectorAll('input[name="m_' + aid + '"]:checked'), function (c) { return +c.value; });
+      }
+      if (q.type === "判断题") {
+        var j = document.querySelector('input[name="j_' + aid + '"]:checked');
+        return j ? j.value === "1" : null;
+      }
+      if (q.type === "填空题") {
+        var f = document.getElementById("fill_" + aid);
+        return f ? f.value.trim() : "";
+      }
+      return null;
+    }
+
+    function markMistake(q, add) {
+      var mids = mistakeIds();
+      if (add && !mids.has(q.id)) {
+        state.mistakes.push({ qid: q.id, q: q.question, a: stripAns(q.answer || ""), ts: new Date().toLocaleString() });
+      } else if (!add && mids.has(q.id)) {
+        state.mistakes = state.mistakes.filter(function (m) { return !(m && m.qid === q.id); });
+      }
+    }
+
     function draw() {
       chipRow();
       var list = filtered();
@@ -759,61 +921,61 @@
           var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
         }
       }
+      var obj = list.filter(function (q) { return isObjective(q.type); });
+      var answered = obj.filter(function (q) { return state.quizAttempts[q.id] && state.quizAttempts[q.id].ok !== null; });
+      var okCount = answered.filter(function (q) { return state.quizAttempts[q.id].ok === true; }).length;
+      var acc = answered.length ? Math.round(okCount / answered.length * 100) : 0;
       var byType = {};
       QUIZ.forEach(function (q) { (byType[q.type] = byType[q.type] || []).push(q); });
-      stat.textContent = "当前 " + list.length + " 题；全库 " + QUIZ_TYPES.map(function (t) { return quizTypeLabel(t) + " " + (byType[t] || []).length; }).join("，");
+      stat.textContent = "当前 " + list.length + " 题；客观题已答 " + answered.length + "/" + obj.length + "，正确率 " + acc + "%。全库 " +
+        QUIZ_TYPES.map(function (t) { return quizTypeLabel(t) + " " + (byType[t] || []).length; }).join("，");
       if (!list.length) { box.innerHTML = '<div class="empty">当前筛选下暂无题目。</div>'; return; }
-      box.innerHTML = list.map(function (q) {
-        var fav = state.favs.includes(q.id), mas = state.mastered.includes(q.id);
-        var mis = mistakeIds().has(q.id);
-        var opts = (q.options || []).map(function (o) { return "<li>" + richText(o) + "</li>"; }).join("");
-        var keys = (q.keyPoints || []).map(function (k) { return "<li>" + richText(k) + "</li>"; }).join("");
-        var ans = q.answer ? richText(stripAns(q.answer)).replace(/\n/g, "<br>") : "";
-        return '<div class="point q-card" id="' + esc(q.id) + '">' +
-          '<div class="point-head"><div class="q-badges">' +
-            '<span class="badge">' + esc(quizTypeLabel(q.type)) + "</span> " + quizSourceBadge(q.source) +
-            ' <span class="badge">第' + CHAPTERS.find(function (c) { return c.id === q.chapter; }) .no + "章 " + esc(chapterOf(q.chapter)) + "</span></div>" +
-          '<div class="actions">' +
-            '<button class="btn-ghost" data-qact="fav" data-qid="' + esc(q.id) + '">' + (fav ? "⭐ 已收藏" : "☆ 收藏") + "</button>" +
-            '<button class="btn-ghost" data-qact="master" data-qid="' + esc(q.id) + '">' + (mas ? "✅ 已掌握" : "标记掌握") + "</button>" +
-            '<button class="btn-ghost" data-qact="mis" data-qid="' + esc(q.id) + '">' + (mis ? "✔ 已入错题" : "＋ 加入错题") + "</button>" +
-          "</div></div>" +
-          '<div class="q-topic">知识点：' + richText(q.topic) + "</div>" +
-          '<div class="q-question">' + richText(q.question) + "</div>" +
-          (opts ? "<ul>" + opts + "</ul>" : "") +
-          "<details class=\"q-detail\"><summary>查看答案与解析</summary>" +
-            (ans ? '<div class="def" style="white-space:normal;">参考答案：' + ans + "</div>" : "") +
-            (keys ? "<div><b>答题要点：</b><ul>" + keys + "</ul></div>" : "") +
-            (q.analysis ? '<div class="src">解析：' + richText(q.analysis) + "</div>" : "") +
-            (q.ref ? '<div class="src">依据：' + richText(q.ref) + "</div>" : "") +
-            (q.note ? '<div class="src-note">备注：' + richText(q.note) + "</div>" : "") +
-          "</details></div>";
-      }).join("");
+      box.innerHTML = list.map(buildCard).join("");
       bindQuizActions(box);
       renderMath(box);
+      if (scrollId) {
+        var node = document.getElementById(scrollId);
+        if (node) { node.scrollIntoView({ behavior: "smooth", block: "center" }); node.style.outline = "2px solid var(--accent)"; setTimeout(function () { node.style.outline = ""; }, 1600); }
+        scrollId = null;
+      }
     }
+
     function bindQuizActions(scope) {
       scope.querySelectorAll("[data-qact]").forEach(function (b) {
         b.onclick = function () {
-          var id = b.dataset.qid, act = b.dataset.qact;
+          var id = b.dataset.qid, act = b.dataset.qact, q = quizById(id);
+          if (!q) return;
           if (act === "fav") { var i = state.favs.indexOf(id); i >= 0 ? state.favs.splice(i, 1) : state.favs.push(id); save(); }
           else if (act === "master") { var j = state.mastered.indexOf(id); j >= 0 ? state.mastered.splice(j, 1) : state.mastered.push(id); save(); }
-          else if (act === "mis") {
-            var mids = mistakeIds();
-            if (mids.has(id)) {
-              state.mistakes = state.mistakes.filter(function (m) { return !(m && m.qid === id); });
-            } else {
-              var q = quizById(id);
-              state.mistakes.push({ qid: id, q: q ? q.question : id, a: q ? stripAns(q.answer || "") : "", ts: new Date().toLocaleString() });
-            }
+          else if (act === "mis") { markMistake(q, !mistakeIds().has(id)); save(); }
+          else if (act === "submit") {
+            var ans = readAnswer(q);
+            var ok = evalQuiz(q, ans);
+            state.quizAttempts[id] = { ans: ans, ok: ok, ts: new Date().toLocaleString() };
+            markMistake(q, ok === false);
             save();
           }
           draw();
         };
       });
+      // 主观题草稿自动保存
+      scope.querySelectorAll(".q-draft").forEach(function (ta) {
+        ta.oninput = function () {
+          var card = ta.closest(".q-card"); var qid = card ? card.id : "";
+          if (!state.quizDrafts) state.quizDrafts = {};
+          state.quizDrafts[qid] = ta.value; save();
+        };
+      });
+      scope.querySelectorAll("[data-point]").forEach(function (n) {
+        n.onclick = function () { openPoint(n.dataset.point); };
+      });
+      scope.querySelectorAll("[data-formula]").forEach(function (n) {
+        n.onclick = function () { nav("formulas"); setTimeout(function () { var f = document.getElementById("f-" + n.dataset.formula); if (f) f.scrollIntoView({ block: "center" }); }, 60); };
+      });
     }
     document.getElementById("qChap").onchange = function () { fChap = this.value; draw(); };
     document.getElementById("qScope").onchange = function () { fScope = this.value; draw(); };
+    document.getElementById("qDiff").onchange = function () { fDiff = this.value; draw(); };
     document.getElementById("qOrder").onchange = function () { fOrder = this.value; draw(); };
     document.getElementById("qKw").oninput = function () { fKw = this.value.trim(); draw(); };
     draw();

@@ -390,7 +390,8 @@
 
   // ---------- 实例管理 ----------
   var instances = [];
-  function mount(root, animId) {
+  function mount(root, animId, opts) {
+    opts = opts || {};
     var meta = byId[animId];
     if (!meta) return;
     root.innerHTML = "";
@@ -404,14 +405,15 @@
     var params = {};
     meta.controls.forEach(function (c) { params[c.key] = c.value; });
 
-    var state = { playing: true, speed: 1, t: 0, last: null, raf: 0 };
+    var autoplay = opts.autoplay !== false;
+    var state = { playing: autoplay, speed: 1, t: 0, last: null, raf: 0 };
 
     // 控制条
     var bar = document.createElement("div");
     bar.className = "lab-bar";
     var playBtn = document.createElement("button");
     playBtn.className = "btn-ghost";
-    playBtn.textContent = "⏸ 暂停";
+    playBtn.textContent = autoplay ? "⏸ 暂停" : "▶ 播放";
     var resetBtn = document.createElement("button");
     resetBtn.className = "btn-ghost";
     resetBtn.textContent = "↺ 重置";
