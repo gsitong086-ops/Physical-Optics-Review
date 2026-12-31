@@ -223,10 +223,10 @@
 
 ### 6.7 工程与线上验收
 
-- Git：基线 `8bcd1107`；本轮代码提交 `4ffcf73`，普通 `push origin main`，未强制推送、未删除分支/标签、未改写历史。
-- 本地与远端 main 一致；GitHub Pages 状态 `built`。
+- Git：基线 `8bcd1107`；本轮代码与文档提交链 `4ffcf73 → 2aeb84b → bfdca59 → 76fdf2b`，均为普通 `push origin main`，未强制推送、未删除分支/标签、未改写历史；最终 main HEAD `76fdf2b`，本地与远端一致。
+- GitHub Pages 状态 `built`，部署提交 `76fdf2b`。
 - 线上实测（https://gsitong086-ops.github.io/Physical-Optics-Review/）：首页 4 章 / 86 知识点 / 12 重点 / 34 公式；实验室 5 张卡片、动画首帧绘制；公式速查 OMML 13 条已上线；知识点内嵌芯片与 8 张 SVG 正常；复习页同步卡片离线状态正确。
-- 线上控制台错误：**0**；网络 404：**0**（本轮访问各视图合计请求均正常返回）。
+- 线上控制台错误：**0**；KaTeX 警告：**0**；网络 404：**0**（遍历 home/formulas/lab/knowledge/review/quiz/quick/teacher/sources 合计 35 个请求均正常返回）。
 - 公式告警清理：排查到数学模式内混有中文（2 处中文标签误包定界符、4 处 `\text{中文}` 注解、1 条非公式中文条目被当公式渲染），触发 KaTeX `unicodeTextInMathMode` 警告；已分别改为普通中文文本、把注解移出数学公式、非公式条目按纯文本渲染。修复后全站数学节点内不含中文字符，669 条 LaTeX 仍全部通过严格解析，本地与线上公式页 0 告警、0 报错。
 - 未入库：原始教材 / 讲义 PDF、课件 PPTX、录音、OCR 全量正文、任何密钥。
 
