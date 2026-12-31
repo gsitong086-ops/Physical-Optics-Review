@@ -78,6 +78,49 @@
         { key: "theta", label: "偏振片夹角 θ", min: 0, max: 180, step: 1, value: 45, unit: "°" }
       ],
       source: "教材 4.1.3 马吕斯定律和消光比（自绘交互模型）"
+    },
+    {
+      id: "grating",
+      title: "光栅衍射：多缝干涉主极大与分光",
+      chapter: "ch3",
+      point: "p3-8-1",
+      model: "等宽等间距多缝（光栅）远场衍射：多光束干涉因子受单缝衍射包络调制，主极大满足光栅方程 d·sinθ=mλ。",
+      formula: "光栅方程 \\(d\\sin\\theta=m\\lambda\\)，光强 \\(I=I_0\\left(\\frac{\\sin\\alpha}{\\alpha}\\right)^2\\left[\\frac{\\sin(N\\beta/2)}{\\sin(\\beta/2)}\\right]^2\\)，分辨本领 \\(A=\\lambda/\\Delta\\lambda=mN\\)。",
+      observe: "增大缝数 N，主极大变细锐；增大波长或减小光栅常数 d，同级主极大衍射角增大；包络决定哪些级次出现缺级。",
+      controls: [
+        { key: "lam", label: "波长 λ (nm)", min: 400, max: 700, step: 10, value: 550 },
+        { key: "d", label: "光栅常数 d (μm)", min: 0.5, max: 2.0, step: 0.05, value: 1.0 },
+        { key: "N", label: "缝数 N", min: 5, max: 40, step: 1, value: 20 }
+      ],
+      source: "教材 3.8 光栅方程、色散与分辨本领（自绘交互模型，非教材原图）"
+    },
+    {
+      id: "michelson",
+      title: "迈克耳孙干涉仪：双臂光程差与条纹",
+      chapter: "ch2",
+      point: "p2-7-1",
+      model: "分光板把一束光分成两臂，经固定镜与可动镜反射后叠加；可动镜位移 Δd 使等效空气膜厚度改变，光程差 δ=2Δd，条纹随之吞吐。",
+      formula: "光程差 \\(\\delta=2\\Delta d\\)，条纹吞吐 N 条：\\(2\\Delta d=N\\lambda\\)，光强 \\(I=I_0\\cos^2(\\pi\\delta/\\lambda)\\)。",
+      observe: "拖动可动镜改变臂长，光程差与屏上条纹同步变化；镜面平行时为等倾圆环，有楔角时为等厚直条纹（本模型以等效空气膜一维条纹示意）。",
+      controls: [
+        { key: "dd", label: "可动镜位移 Δd (μm)", min: -2.0, max: 2.0, step: 0.05, value: 0.5 },
+        { key: "lam", label: "波长 λ (nm)", min: 400, max: 700, step: 10, value: 550 }
+      ],
+      source: "教材 2.7 迈克耳孙干涉仪（自绘交互模型，简化光路示意，非教材原图）"
+    },
+    {
+      id: "birefringence",
+      title: "晶体双折射：o 光与 e 光分离",
+      chapter: "ch4",
+      point: "p4-2-1",
+      model: "线偏振光进入各向异性晶体后分为 o 光（寻常光，遵守折射定律）与 e 光（非常光，折射率随方向变化），二者振动方向相互垂直、传播方向不同。",
+      formula: "o 光遵守 \\(n_o\\sin i=n_o\\sin r_o\\)；e 光按有效折射率 \\(n_e\\) 折射；两束线偏振光振动方向相互垂直。",
+      observe: "增大入射角度或双折射强度，两束出射光夹角增大；o 光振动方向垂直主平面，e 光振动方向在主平面内。本图为 2D 简化示意，波面为惠更斯作图的投影。",
+      controls: [
+        { key: "inc", label: "入射角 i", min: 0, max: 45, step: 1, value: 25, unit: "°" },
+        { key: "bire", label: "双折射强度 n_e−n_o", min: -0.2, max: 0.2, step: 0.01, value: 0.10 }
+      ],
+      source: "教材 4.2 双折射现象规律（自绘交互模型，简化示意，非教材原图）"
     }
   ];
 
@@ -234,6 +277,103 @@
       ctx.fillStyle = cssVar("--accent");
       ctx.fillRect(30, H - 26, bw * I, 12);
       label(ctx, 10, 18, "I/I₀ = cos²θ = " + I.toFixed(2) + "　θ = " + p.theta.toFixed(0) + "°");
+    },
+    "grating": function (ctx, W, H, p, t) {
+      var lam = p.lam * 1e-9, d = p.d * 1e-6, N = Math.round(p.N);
+      var mid = H / 2, a = d / 3, top = 30, bot = H - 30;
+      var sx = 70, x0 = 210, thMax = 0.30;
+      ctx.clearRect(0, 0, W, H);
+      // 缝列示意
+      ctx.fillStyle = cssVar("--text");
+      for (var i = 0; i < N; i++) {
+        var sy = top + (bot - top) * (N === 1 ? 0.5 : i / (N - 1));
+        ctx.beginPath(); ctx.arc(sx, sy, 3, 0, 7); ctx.fill();
+      }
+      label(ctx, sx - 4, 20, "光栅缝列 N=" + N);
+      // 远场光强曲线
+      var prev = null;
+      ctx.beginPath();
+      for (var px = x0; px <= W - 16; px += 2) {
+        var th = ((px - x0) / (W - 16 - x0)) * 2 * thMax - thMax;
+        var sin = Math.sin(th);
+        var beta = 2 * Math.PI * d * sin / lam;
+        var alpha = Math.PI * a * sin / lam;
+        var env = Math.abs(alpha) < 1e-6 ? 1 : Math.pow(Math.sin(alpha) / alpha, 2);
+        var denom = Math.sin(beta / 2);
+        var intf = Math.abs(denom) < 1e-6 ? 1 : Math.pow(Math.sin(N * beta / 2) / denom, 2) / (N * N);
+        var I = env * intf;
+        var y = mid - I * (mid - 26);
+        if (prev) { ctx.moveTo(prev.x, prev.y); ctx.lineTo(px, y); }
+        prev = { x: px, y: y };
+      }
+      ctx.strokeStyle = cssVar("--accent"); ctx.lineWidth = 2; ctx.stroke();
+      var R = "mN（中央级 m=0，两侧 m=±1,±2…）";
+      label(ctx, 10, H - 14, "d=" + p.d.toFixed(2) + " μm，λ=" + p.lam.toFixed(0) + " nm；分辨本领 A=" + R);
+    },
+    "michelson": function (ctx, W, H, p, t) {
+      var dd = p.dd * 1e-6, lam = p.lam * 1e-9;
+      var mid = H / 2, bx = 190, by = mid;
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.6;
+      // 光源 → 分光板
+      ctx.beginPath(); ctx.moveTo(24, by); ctx.lineTo(bx, by); ctx.stroke();
+      // 分光板（45°）
+      ctx.beginPath(); ctx.moveTo(bx - 16, by - 16); ctx.lineTo(bx + 16, by + 16); ctx.stroke();
+      // 上固定镜
+      ctx.beginPath(); ctx.moveTo(bx, by - 16); ctx.lineTo(bx, 44); ctx.stroke();
+      ctx.strokeStyle = cssVar("--text"); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(bx - 16, 44); ctx.lineTo(bx + 16, 44); ctx.stroke();
+      // 右可动镜（位置随 Δd 平移）
+      var mx = 350 + p.dd * 22;
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(bx + 16, by); ctx.lineTo(mx, by); ctx.stroke();
+      ctx.strokeStyle = cssVar("--accent-2"); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(mx, by - 14); ctx.lineTo(mx, by + 14); ctx.stroke();
+      // 两束返回后在右侧屏叠加
+      var sx = 430, delta = 2 * dd;
+      for (var yy = 34; yy <= H - 34; yy += 2) {
+        var th = ((yy - mid) / (mid - 34)) * 0.12;
+        var opd = delta * Math.cos(th);
+        var I = Math.pow(Math.cos(Math.PI * opd / lam), 2);
+        ctx.globalAlpha = 0.15 + 0.85 * I;
+        ctx.fillStyle = cssVar("--accent");
+        ctx.fillRect(sx, yy, 12, 2);
+      }
+      ctx.globalAlpha = 1;
+      var m = Math.round(2 * p.dd * 1e-6 / lam);
+      label(ctx, 10, 20, "光程差 δ=2Δd=" + (2 * p.dd).toFixed(2) + " μm；条纹级次 m≈" + m);
+      label(ctx, 10, H - 14, "左：光源/分光板　上：固定镜　右：可动镜　最右：叠加条纹（等效空气膜示意）");
+    },
+    "birefringence": function (ctx, W, H, p, t) {
+      var inc = p.inc * Math.PI / 180, bire = p.bire;
+      var no = 1.5, ne = no + bire, mid = H / 2;
+      var xL = 130, xR = 300, yT = 44, yB = H - 44;
+      ctx.clearRect(0, 0, W, H);
+      // 晶体
+      ctx.strokeStyle = cssVar("--border"); ctx.lineWidth = 2;
+      ctx.strokeRect(xL, yT, xR - xL, yB - yT);
+      ctx.fillStyle = cssVar("--text-2");
+      ctx.font = "12px -apple-system, Microsoft YaHei, sans-serif";
+      ctx.fillText("晶体", xL + 8, yT + 18);
+      var ro = Math.asin(Math.min(1, Math.sin(inc) / no));
+      var re = Math.asin(Math.min(1, Math.sin(inc) / Math.max(0.2, ne)));
+      // 入射光
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(24, mid); ctx.lineTo(xL, mid); ctx.stroke();
+      // o 光：直线（遵守折射定律，近正入射方向）
+      var oExit = { x: xR, y: mid + Math.tan(ro) * (xR - xL) };
+      ctx.strokeStyle = cssVar("--accent"); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xL, mid); ctx.lineTo(oExit.x, oExit.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(oExit.x, oExit.y); ctx.lineTo(W - 24, oExit.y + Math.tan(ro) * (W - 24 - xR)); ctx.stroke();
+      // e 光：方向随 n_e 偏离
+      var eExit = { x: xR, y: mid - Math.tan(re) * (xR - xL) };
+      ctx.strokeStyle = cssVar("--accent-2"); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xL, mid); ctx.lineTo(eExit.x, eExit.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(eExit.x, eExit.y); ctx.lineTo(W - 24, eExit.y - Math.tan(re) * (W - 24 - xR)); ctx.stroke();
+      label(ctx, W - 150, oExit.y + 16, "o 光（寻常）");
+      label(ctx, W - 150, eExit.y - 8, "e 光（非常）");
+      label(ctx, 10, 20, "入射角 i=" + p.inc.toFixed(0) + "°，n_o=" + no.toFixed(2) + "，n_e=" + ne.toFixed(2) + "；两束振动方向相互垂直");
+      label(ctx, 10, H - 14, "2D 简化示意：o 光按 n_o 折射，e 光按 n_e 折射，波面为惠更斯作图投影");
     }
   };
 

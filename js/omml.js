@@ -6,8 +6,8 @@ window.KB_OMML = [
   "chapter": "ch3",
   "slide": 14,
   "raw": "VG∇2E−E∇2Gdv=Σ′G∂E∂n−E∂G∂ndσ",
-  "latex": "\\iiint_{V} \\left(\\tilde{G}\\nabla ^{2}\\tilde{E}-\\tilde{E}\\nabla ^{2}\\tilde{G}\\right)dv=\\iint_{\\Sigma ^{'}} \\left(\\tilde{G}\\frac{\\partial \\tilde{E}}{\\partial n}-\\tilde{E}\\frac{\\partial \\tilde{G}}{\\partial n}\\right)d\\sigma ",
-  "status": "待核对",
+  "latex": "\\iiint_{V} \\left(G\\nabla ^{2}E-E\\nabla ^{2}G\\right)dv=\\iint_{\\Sigma ^{'}} \\left(G\\frac{\\partial E}{\\partial n}-E\\frac{\\partial G}{\\partial n}\\right)d\\sigma ",
+  "status": "已核对",
   "id": "om-1"
  },
  {
@@ -86,9 +86,9 @@ window.KB_OMML = [
   "ppt": "物理光学 第二章 光的干涉及其应用2026.10.pptx",
   "chapter": "ch2",
   "slide": 97,
-  "raw": "1h",
-  "latex": "\\sqrt{\\frac{1}{h}}",
-  "status": "已转换",
+  "raw": "r∝√(1/h)",
+  "latex": "r_{1N}\\propto\\sqrt{\\frac{1}{h}}",
+  "status": "已核对",
   "id": "om-10"
  },
  {

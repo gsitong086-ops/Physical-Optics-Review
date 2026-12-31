@@ -46,31 +46,89 @@
   }
 
   // 非破坏性合并：local 优先，cloud 补缺；不允许空 cloud 清空 local。
+  // 带时间戳时：笔记/错题以更新时间较新者为准；无时间戳沿用本地优先。
   function merge(local, cloud) {
     cloud = cloud || {};
+    var notesAt = (cloud.meta && cloud.meta.notesAt) || {};
+    var notes = Object.assign({}, local.notes || {});
+    Object.keys(cloud.notes || {}).forEach(function (k) {
+      if (!notes[k]) { notes[k] = cloud.notes[k]; }
+      else if (notesAt[k] && (notesAt[k] > (local.meta && local.meta.notesAt && local.meta.notesAt[k] || 0))) { notes[k] = cloud.notes[k]; }
+    });
     return {
       favs: unionArr(local.favs, cloud.favs),
       mastered: unionArr(local.mastered, cloud.mastered),
-      notes: mergeNotes(local.notes, cloud.notes),
+      notes: notes,
       mistakes: mergeMistakes(local.mistakes, cloud.mistakes),
       recent: unionArr(local.recent, cloud.recent).slice(0, 8),
-      theme: local.theme || cloud.theme || "light"
+      theme: local.theme || cloud.theme || "light",
+      meta: { notesAt: Object.assign({}, (local.meta && local.meta.notesAt) || {}, notesAt) },
+      updatedAt: Math.max(Number(local.updatedAt) || 0, Number(cloud.updatedAt) || 0)
     };
   }
+
+  // 当前登录用户标识：优先取 Supabase 会话，其次外部注入的配置；未登录则无 uid。
+  function currentUid() {
+    if (CONFIG.userId) return CONFIG.userId;
+    if (window.__OPTICS_UID) return window.__OPTICS_UID;
+    if (window.supabase && window.supabase.auth) {
+      var u = window.supabase.auth.user();
+      return u ? u.id : null;
+    }
+    return null;
+  }
+
+  function authHeaders() {
+    var h = { apikey: CONFIG.anonKey, Authorization: "Bearer " + CONFIG.anonKey, "Content-Type": "application/json" };
+    if (CONFIG.accessToken) h.Authorization = "Bearer " + CONFIG.accessToken;
+    return h;
+  }
+
+  function restUrl(path) { return CONFIG.url.replace(/\/$/, "") + "/rest/v1/" + path; }
 
   function statusText() {
     if (!configured()) return { state: "offline", text: "云端同步未配置：当前为纯本地模式，学习进度保存在本机浏览器。" };
     return { state: "ready", text: "已检测到云端配置，可执行手动同步。" };
   }
 
-  // 预留：接通后端后实现真实拉取/推送；当前未配置时直接返回未就绪，不伪造成功。
-  function pull() {
+  // 拉取：读取当前用户的学习记录（RLS 保证只能读到自己的行）。
+  async function pull() {
     if (!configured()) return Promise.resolve({ ok: false, reason: "not_configured" });
-    return Promise.resolve({ ok: false, reason: "backend_not_connected" });
+    var uid = currentUid();
+    if (!uid) return Promise.resolve({ ok: false, reason: "no_auth" });
+    try {
+      var res = await fetch(restUrl("study_data?user_id=eq." + encodeURIComponent(uid) + "&select=payload,updated_at"), {
+        headers: authHeaders()
+      });
+      if (res.status === 401 || res.status === 403) return { ok: false, reason: "rls_denied" };
+      if (!res.ok) return { ok: false, reason: "http_" + res.status };
+      var rows = await res.json();
+      var cloud = rows && rows.length ? rows[0].payload : null;
+      return { ok: true, data: cloud };
+    } catch (e) {
+      return { ok: false, reason: "network_error" };
+    }
   }
-  function push() {
+
+  // 推送：按 user_id  upsert 一行；服务端 RLS 校验用户身份，匿名密钥不具备越权能力。
+  async function push(state) {
     if (!configured()) return Promise.resolve({ ok: false, reason: "not_configured" });
-    return Promise.resolve({ ok: false, reason: "backend_not_connected" });
+    var uid = currentUid();
+    if (!uid) return Promise.resolve({ ok: false, reason: "no_auth" });
+    var payload = Object.assign({}, state, { updatedAt: Date.now() });
+    delete payload.meta;
+    try {
+      var res = await fetch(restUrl("study_data"), {
+        method: "POST",
+        headers: Object.assign({ Prefer: "resolution=merge-duplicates" }, authHeaders()),
+        body: JSON.stringify({ user_id: uid, payload: payload, updated_at: new Date().toISOString() })
+      });
+      if (res.status === 401 || res.status === 403) return { ok: false, reason: "rls_denied" };
+      if (!res.ok) return { ok: false, reason: "http_" + res.status };
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, reason: "network_error" };
+    }
   }
 
   // 渲染同步状态卡片；onChange 用于合并后回写本地状态。
@@ -89,7 +147,7 @@
     function busy(btn, on) { btn.disabled = on || !configured(); }
     pushBtn.onclick = function () {
       busy(pushBtn, true);
-      push().then(function (r) {
+      push(state).then(function (r) {
         busy(pushBtn, false);
         document.getElementById("syncStatus").textContent = r.ok ? "已同步到云端。" : "同步未执行：" + reasonText(r.reason);
       });
@@ -106,7 +164,10 @@
 
   function reasonText(r) {
     if (r === "not_configured") return "未配置云端服务。";
-    if (r === "backend_not_connected") return "后端尚未接通。";
+    if (r === "no_auth") return "尚未登录，无法同步；请先完成登录认证。";
+    if (r === "rls_denied") return "行级安全策略拒绝访问（401/403）。";
+    if (r === "network_error") return "网络连接失败。";
+    if (r && String(r).indexOf("http_") === 0) return "服务端返回 " + String(r).slice(5) + "。";
     return r;
   }
   function escHtml(s) {

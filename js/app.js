@@ -544,14 +544,18 @@
       if (!res.length) { box.innerHTML = '<div class="empty">未检索到匹配内容。可更换关键词，或检查筛选条件。</div>'; return; }
       box.innerHTML = res.map(function (r) {
         var it = r.it;
+        var anim = it.type === "知识点" && LAB_BY_POINT[it.id] ? LAB_BY_POINT[it.id] : null;
+        var animHtml = anim ? '<div style="margin-top:6px;"><span class="anim-chip" data-lab="' + esc(anim.id) + '">🧪 ' + esc(anim.title) + "</span></div>" : "";
         return '<div class="result" data-id="' + esc(it.id) + '" data-type="' + esc(it.type) + '">' +
           '<div class="point-title">[' + esc(it.type) + "] " + highlight(it.title, qInput.value) + "</div>" +
           '<div class="src">' + esc(it.chapter) + "</div>" +
           '<div>' + richText((it.text || "").slice(0, 160), qInput.value) + ((it.text || "").length > 160 ? "…" : "") + "</div>" +
-          fmtSources(it.source) + "</div>";
+          fmtSources(it.source) + animHtml + "</div>";
       }).join("");
       renderMath(box);
       box.querySelectorAll(".result").forEach(function (n) {
+        var chip = n.querySelector("[data-lab]");
+        if (chip) { chip.onclick = function (e) { e.stopPropagation(); labOpen = chip.dataset.lab; nav("lab"); }; }
         n.onclick = function () {
           var id = n.dataset.id, type = n.dataset.type;
           if (type === "知识点") openPoint(id);
@@ -614,7 +618,7 @@
       var omHtml = '<details class="card" style="margin-top:16px;"><summary class="chapter-head"><span>课件 OMML 公式提取（' + OMML.length + " 条）</span></summary>" +
         '<div class="src" style="margin:6px 0 10px;">直接解析课件 PPTX 内部数学节点所得；多数课件公式以文本/图片形式存在，未以 OMML 存储，故此处条目较少。标“待核对”的公式需对照课件原件确认符号与正负号。</div><div class="grid">';
       OMML.forEach(function (o) {
-        var badge = o.status === "已转换" ? '<span class="badge master">已转换</span>' : o.status === "待核对" ? '<span class="badge warn">待核对</span>' : '<span class="badge">非公式</span>';
+        var badge = (o.status === "已转换" || o.status === "已核对") ? '<span class="badge master">' + esc(o.status) + "</span>" : o.status === "待核对" ? '<span class="badge warn">待核对</span>' : '<span class="badge">非公式</span>';
         var cell = o.status === "非公式文本"
           ? '<div class="lab-formula">' + esc(o.raw) + "</div>"
           : '<div class="lab-formula"><span class="math math-inline" data-latex="' + esc(o.latex) + '">' + esc(o.raw) + "</span></div>";
@@ -972,6 +976,26 @@
         var pct = x.total ? Math.round(x.m / x.total * 100) : 0;
         return "<tr><td>" + esc(x.c.title) + "</td><td>" + x.m + "/" + x.total + "</td><td>" + pct + "%</td></tr>";
       }).join("") + "</table>";
+
+    // 薄弱点分析：未掌握知识点按章节分组，区分“有笔记待回看”与“尚未标记”
+    var pending = POINTS.filter(function (p) { return !mastered.includes(p.id); });
+    html += '<h2>薄弱点分析（按章节）</h2>';
+    if (!pending.length) {
+      html += '<div class="empty">全部知识点均已标记掌握，继续保持。</div>';
+    } else {
+      CHAPTERS.forEach(function (c) {
+        var pts = pending.filter(function (p) { return p.chapterId === c.id; });
+        if (!pts.length) return;
+        var noted = pts.filter(function (p) { return state.notes[p.id]; });
+        html += '<div class="card"><h3>' + esc(c.title) + '</h3>' +
+          '<div class="src">未掌握 ' + pts.length + ' 个；其中有笔记待回看 ' + noted.length + ' 个。错题记录为自由文本，未自动关联到具体知识点。</div><div>';
+        pts.forEach(function (p) {
+          var hasNote = !!state.notes[p.id];
+          html += '<span class="anim-chip" data-point="' + esc(p.id) + '">📌 ' + esc(p.title) + (hasNote ? ' · 有笔记' : "") + "</span>";
+        });
+        html += "</div></div>";
+      });
+    }
 
     html += '<h2>收藏的内容</h2>' + (favs.map(function (id) {
       var p = pointById(id), q = quizById(id);
