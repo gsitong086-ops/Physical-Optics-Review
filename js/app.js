@@ -615,8 +615,11 @@
         '<div class="src" style="margin:6px 0 10px;">直接解析课件 PPTX 内部数学节点所得；多数课件公式以文本/图片形式存在，未以 OMML 存储，故此处条目较少。标“待核对”的公式需对照课件原件确认符号与正负号。</div><div class="grid">';
       OMML.forEach(function (o) {
         var badge = o.status === "已转换" ? '<span class="badge master">已转换</span>' : o.status === "待核对" ? '<span class="badge warn">待核对</span>' : '<span class="badge">非公式</span>';
+        var cell = o.status === "非公式文本"
+          ? '<div class="lab-formula">' + esc(o.raw) + "</div>"
+          : '<div class="lab-formula"><span class="math math-inline" data-latex="' + esc(o.latex) + '">' + esc(o.raw) + "</span></div>";
         omHtml += '<div class="lab-card"><div class="lab-meta">' + esc(o.ppt) + " · 第 " + o.slide + " 页 " + badge + "</div>" +
-          '<div class="lab-formula"><span class="math math-inline" data-latex="' + esc(o.latex) + '">' + esc(o.raw) + "</span></div>" +
+          cell +
           '<div class="src">原始文本：' + esc(o.raw) + "</div></div>";
       });
       omHtml += "</div></details>";

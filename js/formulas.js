@@ -311,7 +311,7 @@ window.KB_FORMULAS = [
     "name": "光强与振幅的关系",
     "chapter": "ch1",
     "expr": "I ∝ A²（对余弦时间平均 I = A²/2）",
-    "latex": "I\\propto A^2\\quad(\\text{余弦波时间平均 }I=A^2/2)",
+    "latex": "I\\propto A^2",
     "symbols": [
       {
         "s": "\\(A\\)",
@@ -772,7 +772,7 @@ window.KB_FORMULAS = [
     "name": "\\(\\lambda /4\\) 单层膜反射率与完全增透条件",
     "chapter": "ch2",
     "expr": "R = [(n₀n_G − n²)/(n₀n_G + n²)]²；完全增透 n = √(n₀n_G)",
-    "latex": "R=\\left(\\frac{n_0 n_G-n^2}{n_0 n_G+n^2}\\right)^2;\\quad n=\\sqrt{n_0 n_G}\\ (\\text{完全增透})",
+    "latex": "R=\\left(\\frac{n_0 n_G-n^2}{n_0 n_G+n^2}\\right)^2;\\quad n=\\sqrt{n_0 n_G}",
     "symbols": [
       {
         "s": "\\(n_0\\)",
@@ -1159,7 +1159,7 @@ window.KB_FORMULAS = [
     "name": "光栅方程与缺级",
     "chapter": "ch3",
     "expr": "d sinθ = mλ；缺级 m = (d/a)·n",
-    "latex": "d\\sin\\theta=m\\lambda;\\quad \\text{缺级 } m=\\frac{d}{a}\\,n\\ (n=\\pm1,\\pm2,\\dots)",
+    "latex": "d\\sin\\theta=m\\lambda;\\quad m=\\frac{d}{a}\\,n\\ (n=\\pm1,\\pm2,\\dots)",
     "symbols": [
       {
         "s": "\\(d\\)",
@@ -1401,7 +1401,7 @@ window.KB_FORMULAS = [
     "name": "旋光角",
     "chapter": "ch4",
     "expr": "ψ = α·l（溶液中 ψ = [α]·c·l）",
-    "latex": "\\psi=\\alpha l\\quad(\\text{溶液 }\\psi=[\\alpha] c l)",
+    "latex": "\\psi=\\alpha l",
     "symbols": [
       {
         "s": "\\(\\psi\\)",
