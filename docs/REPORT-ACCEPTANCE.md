@@ -531,9 +531,9 @@ python -m http.server 8137 --bind 127.0.0.1
 
 ### 11.A 最终提交与部署
 
-- 本轮代码提交：`be4d079598f90aa06a32f1815dffbe4fea6aa97c`（main，快进推送，未 force push、未改写历史）。
+- 当前最终提交：`938c7997dc5531b67a2eee6901a480b50c38b577`（main，快进推送，未 force push、未改写历史；含 11.K 单缝衍射动画动态化修复）。
 - 本地 HEAD = 远端 main = 上述 SHA；GitHub Pages 最新构建 `status=built`，commit 与 main 一致。
-- 线上地址：https://gsitong086-ops.github.io/Physical-Optics-Review/ ；线上资源版本串 `20270101r6`。
+- 线上地址：https://gsitong086-ops.github.io/Physical-Optics-Review/ ；线上资源版本串 `20270101r7`。（11.A 首轮记录的 `be4d079` / r6 为第六轮收尾状态，已被最终基线取代。）
 
 ### 11.B 课程内容审校结果
 

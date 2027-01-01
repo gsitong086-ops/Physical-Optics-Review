@@ -61,7 +61,7 @@ Physical-Optics-Review/
 │   ├── teachers.js              # 课堂重点（直接表述 / 整理归纳区分）
 │   ├── quiz.js                 # 辅助练习题（答案、要点、解析、出处）
 │   ├── homework.js              # 作业专区占位（原始作业未提供，不臆造）
-│   ├── lab.js                  # 交互实验室：5 个本地 Canvas 物理模型与控件
+│   ├── lab.js                  # 交互实验室：8 个本地 Canvas 物理模型与控件
 │   ├── omml.js                 # 课件 OMML 公式提取条目（课件名、PPT 页、LaTeX、核对状态）
 │   ├── sync.js                 # 跨设备同步安全骨架（离线纯合并；未配置后端时禁用按钮）
 │   └── app.js                  # 路由、搜索、答题助手、个人管理与持久化逻辑
