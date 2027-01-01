@@ -340,7 +340,7 @@
       '<div class="lab-stage" id="labStage"></div>' +
       '<div class="src">来源：' + esc(a.source) + "</div></div>";
     document.getElementById("labBack").onclick = function () { labOpen = null; nav("lab"); };
-    window.OpticsLab.mount(document.getElementById("labStage"), id);
+    window.OpticsLab.mount(document.getElementById("labStage"), id, { autoplay: false });
     renderMath(content);
   }
 
