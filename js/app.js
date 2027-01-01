@@ -57,7 +57,7 @@
       notes: obj(d.notes),
       mistakes: Array.isArray(d.mistakes) ? d.mistakes : [],
       recent: Array.isArray(d.recent) ? d.recent : [],
-      theme: typeof d.theme === "string" ? d.theme : "light",
+      theme: typeof d.theme === "string" ? d.theme : undefined,
       quizAttempts: obj(d.quizAttempts),
       quizDrafts: obj(d.quizDrafts)
     };
@@ -65,9 +65,31 @@
   try {
     var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
     var coerced = coerceState(saved);
-    if (coerced) state = Object.assign(state, coerced);
+    if (coerced) { state = Object.assign(state, coerced); if (state.theme !== "dark" && state.theme !== "light") state.theme = "light"; }
   } catch (e) { /* 损坏则沿用默认本地结构 */ }
   function save() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+  // 导入合并：集合并集、对象补缺，避免部分字段缺失的备份覆盖掉既有错题 / 作答记录。
+  function mergeImport(cur, inc) {
+    var uniq = function (a, b, key) {
+      var seen = {}, out = [];
+      (a || []).concat(b || []).forEach(function (x) {
+        var k = key ? (x && (x[key] || x.q) || JSON.stringify(x)) : x;
+        if (!seen[k]) { seen[k] = 1; out.push(x); }
+      });
+      return out;
+    };
+    return {
+      favs: uniq(cur.favs, inc.favs),
+      mastered: uniq(cur.mastered, inc.mastered),
+      notes: Object.assign({}, cur.notes, inc.notes),
+      mistakes: uniq(cur.mistakes, inc.mistakes, "qid"),
+      recent: uniq(cur.recent, inc.recent).slice(0, 8),
+      theme: inc.theme || cur.theme,
+      quizAttempts: Object.assign({}, cur.quizAttempts, inc.quizAttempts),
+      quizDrafts: Object.assign({}, cur.quizDrafts, inc.quizDrafts)
+    };
+  }
   save();
 
   // 导航栏折叠状态（独立存储键，不改动主数据存储结构）
@@ -1217,7 +1239,7 @@
           var d = raw && raw.schema === 2 && raw.data ? raw.data : raw;
           var c = coerceState(d);
           if (!c) throw new Error("invalid");
-          state = Object.assign(state, c); save(); render();
+          state = mergeImport(state, c); save(); render();
         } catch (err) { alert("文件格式不正确，恢复失败，原数据未被覆盖。"); }
         e.target.value = "";
       };
