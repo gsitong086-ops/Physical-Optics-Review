@@ -234,23 +234,86 @@
     },
     "slit": function (ctx, W, H, p, t) {
       var a = p.a * 1e-3, lam = p.lam * 1e-9;
-      var mid = H / 2, base = H - 30;
       ctx.clearRect(0, 0, W, H);
-      ctx.strokeStyle = cssVar("--border");
-      ctx.beginPath(); ctx.moveTo(10, base); ctx.lineTo(W - 10, base); ctx.stroke();
+
+      // 几何分区：上半部为观察屏条纹，下半部为光强包络曲线
+      var xL = 16, xR = W - 16;
+      var yB = 214, yT = 132;
+      var sTop = 20, sBot = 104;
+      var xSlit = 64;
+      var xScr = W - 46, wScr = 16;
+
       var thetaMax = 6 * lam / a; // 显示范围（弧度）
+      function intensity(theta) {
+        var al = Math.PI * a * Math.sin(theta) / lam;
+        return Math.abs(al) < 1e-6 ? 1 : Math.pow(Math.sin(al) / al, 2);
+      }
+      function xOf(th) { return xL + (th / thetaMax + 0.5) * (xR - xL); }
+      function yOf(th) { return sTop + (th / thetaMax + 0.5) * (sBot - sTop); }
+      function yI(I) { return yB - I * (yB - yT); }
+
+      // 包络横轴
+      ctx.strokeStyle = cssVar("--border"); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(xL, yB); ctx.lineTo(xR, yB); ctx.stroke();
+      // 观察屏底框
+      ctx.strokeRect(xScr, sTop, wScr, sBot - sTop);
+
+      // 入射平面波：向右传播，相位随 t 推进
+      var yWave = (sTop + sBot) / 2;
+      ctx.strokeStyle = cssVar("--accent-2"); ctx.lineWidth = 1.4;
       ctx.beginPath();
-      for (var px = 12; px <= W - 12; px += 2) {
-        var theta = ((px / W) - 0.5) * 2 * thetaMax;
-        var alpha = Math.PI * a * Math.sin(theta) / lam;
-        var I = Math.abs(alpha) < 1e-6 ? 1 : Math.pow(Math.sin(alpha) / alpha, 2);
-        var py = base - I * (base - 26);
-        px === 12 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      for (var wx = 18; wx <= xSlit - 8; wx += 2) {
+        var u = (wx - 18) / 40;
+        var E = 0.5 * Math.cos(2 * Math.PI * u - 1.6 * t);
+        var wy = yWave - E * 12;
+        wx === 18 ? ctx.moveTo(wx, wy) : ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+
+      // 单缝孔径：上下挡板，中间透光狭缝
+      ctx.fillStyle = cssVar("--text-2");
+      ctx.fillRect(xSlit - 2, sTop, 4, 30);
+      ctx.fillRect(xSlit - 2, sBot - 30, 4, 30);
+
+      // 观察屏条纹：亮度 ∝ I(θ)
+      var stepY = 2;
+      for (var sy = sTop; sy <= sBot; sy += stepY) {
+        var th = ((sy - sTop) / (sBot - sTop) - 0.5) * 2 * thetaMax;
+        var I = intensity(th);
+        ctx.fillStyle = cssVar("--accent");
+        ctx.globalAlpha = 0.12 + 0.85 * I;
+        ctx.fillRect(xScr + 1, sy, wScr - 2, stepY);
+      }
+      ctx.globalAlpha = 1;
+
+      // 光强包络曲线（衍射因子 (sinα/α)²）
+      ctx.beginPath();
+      for (var px = xL; px <= xR; px += 2) {
+        var th2 = ((px - xL) / (xR - xL) - 0.5) * 2 * thetaMax;
+        var I2 = intensity(th2);
+        var py = yI(I2);
+        px === xL ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
       }
       ctx.strokeStyle = cssVar("--accent"); ctx.lineWidth = 2; ctx.stroke();
+
+      // 扫描探针：随 t 在角度范围内往复，标出当前方向的光强
+      var thP = thetaMax * Math.sin(0.7 * t);
+      var IP = intensity(thP);
+      var xP = xOf(thP), yP = yI(IP), yPscr = yOf(thP);
+
+      ctx.strokeStyle = cssVar("--text-2"); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(xP, yT); ctx.lineTo(xP, yB); ctx.stroke();
+      ctx.fillStyle = cssVar("--warn");
+      ctx.globalAlpha = 0.9;
+      ctx.fillRect(xScr, yPscr - 2, wScr, 4);
+      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(xP, yP, 4, 0, Math.PI * 2); ctx.fill();
+
       var theta0 = lam / a;
-      label(ctx, 10, 20, "中央半角宽 θ₀ ≈ λ/a = " + (theta0 * 1000).toFixed(2) + " mrad");
-      label(ctx, 10, H - 12, "横轴：衍射角 θ（对称分布）　纵轴：相对光强");
+      label(ctx, 10, 16, "缝宽 a=" + p.a.toFixed(2) + " mm　波长 λ=" + p.lam.toFixed(0) + " nm");
+      label(ctx, 10, 32, "中央半角宽 θ₀ ≈ λ/a = " + (theta0 * 1000).toFixed(2) + " mrad");
+      label(ctx, 10, 48, "探针 θp=" + (thP * 1000).toFixed(2) + " mrad　I/I₀=" + IP.toFixed(3));
+      label(ctx, 10, H - 12, "左：入射平面波　右：观察屏条纹亮度 ∝ I(θ)　下：单缝衍射因子 (sinα/α)²");
     },
     "malus": function (ctx, W, H, p, t) {
       var theta = p.theta * Math.PI / 180;
