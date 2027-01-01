@@ -47,10 +47,26 @@
   // ---------- 本地持久化 ----------
   var LS_KEY = "optics_review_v1";
   var state = { favs: [], mastered: [], notes: {}, mistakes: [], recent: [], theme: "light", quizAttempts: {}, quizDrafts: {} };
+  // 数据归一化：只接受对象；数组/对象字段类型不符时回退默认值，避免损坏 JSON 破坏站点或清空新字段。
+  function coerceState(d) {
+    if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+    var obj = function (v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; };
+    return {
+      favs: Array.isArray(d.favs) ? d.favs : [],
+      mastered: Array.isArray(d.mastered) ? d.mastered : [],
+      notes: obj(d.notes),
+      mistakes: Array.isArray(d.mistakes) ? d.mistakes : [],
+      recent: Array.isArray(d.recent) ? d.recent : [],
+      theme: typeof d.theme === "string" ? d.theme : "light",
+      quizAttempts: obj(d.quizAttempts),
+      quizDrafts: obj(d.quizDrafts)
+    };
+  }
   try {
     var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
-    if (saved) state = Object.assign(state, saved);
-  } catch (e) { /* 损坏则重置 */ }
+    var coerced = coerceState(saved);
+    if (coerced) state = Object.assign(state, coerced);
+  } catch (e) { /* 损坏则沿用默认本地结构 */ }
   function save() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
   save();
 
@@ -1187,15 +1203,23 @@
       document.getElementById("mq").value = ""; document.getElementById("ma").value = "";
     };
     document.getElementById("expBtn").onclick = function () {
-      var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      var blob = new Blob([JSON.stringify({ schema: 2, data: state }, null, 2)], { type: "application/json" });
       var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "物理光学复习数据.json"; a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 0);
     };
     document.getElementById("impBtn").onclick = function () { document.getElementById("impFile").click(); };
     document.getElementById("impFile").onchange = function (e) {
       var f = e.target.files[0]; if (!f) return;
       var r = new FileReader();
       r.onload = function () {
-        try { var d = JSON.parse(r.result); state = Object.assign(state, d); save(); render(); } catch (err) { alert("文件格式不正确，恢复失败。"); }
+        try {
+          var raw = JSON.parse(r.result);
+          var d = raw && raw.schema === 2 && raw.data ? raw.data : raw;
+          var c = coerceState(d);
+          if (!c) throw new Error("invalid");
+          state = Object.assign(state, c); save(); render();
+        } catch (err) { alert("文件格式不正确，恢复失败，原数据未被覆盖。"); }
+        e.target.value = "";
       };
       r.readAsText(f, "utf-8");
     };
